@@ -47,3 +47,28 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --locked --all-targets
       - run: cargo build --locked --release
+
+  onchain:
+    name: onchain
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: onchain
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: onchain
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Install Solana
+        run: |
+          set -euo pipefail
+          curl --retry 3 --retry-delay 5 -sSfL https://release.anza.xyz/v4.4.2/install -o /tmp/anza-install.sh
+          sh /tmp/anza-install.sh
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - run: cargo-build-sbf --manifest-path programs/kevred/Cargo.toml --sbf-out-dir target/deploy --arch v3
+      - run: cargo test --locked --all-targets

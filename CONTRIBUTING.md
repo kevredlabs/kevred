@@ -19,6 +19,14 @@ cargo clippy --locked --all-targets --all-features -- -D warnings
 cargo test --locked --all-targets
 ```
 
-The on-chain program lives in `onchain/`. Build it with Anchor 1.2.2 when you change that crate.
+The on-chain program lives in `onchain/`. Build it with Anchor 1.2.2, then run the LiteSVM tests:
+
+```bash
+cd onchain
+anchor build
+cargo fmt --all -- --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --manifest-path programs/kevred/Cargo.toml --locked
+```
 
 Read the [code of conduct](CODE_OF_CONDUCT.md). Report security issues through the [private reporting process](SECURITY.md).

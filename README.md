@@ -82,6 +82,14 @@ cargo clippy --locked --all-targets --all-features -- -D warnings
 cargo test --locked --all-targets
 ```
 
+Program tests use LiteSVM. Build the program first, then run the tests:
+
+```bash
+cd onchain
+anchor build
+cargo test --manifest-path programs/kevred/Cargo.toml --locked
+```
+
 CI runs the same checks on every push and pull request.
 
 ## Contribute
