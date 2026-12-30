@@ -1651,7 +1651,7 @@ dependencies = [
  "anchor-lang",
  "five8_core",
  "litesvm",
- "solana-clock 3.2.1",
+ "solana-clock 4.0.0",
  "solana-keypair",
  "solana-message",
  "solana-signer",
