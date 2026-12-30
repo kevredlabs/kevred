@@ -39,12 +39,18 @@ Config and keys live in `~/.config/kevred` by default. Override with `--config-d
 
 ```bash
 kevred key generate
+kevred key pubkey
+solana airdrop 1 <pubkey> --url https://api.devnet.solana.com
 kevred sign registry.example/app:1.0
 kevred verify registry.example/app:1.0
 kevred inspect registry.example/app:1.0
 ```
 
-`sign` publishes the OCI artifact, then writes the index PDA. Use `register` if the artifact is already published. The signing key needs devnet SOL to create the PDA.
+`sign` publishes the OCI artifact, then writes the index PDA. Use `register` if the artifact is already published. Fund the Kevred signing key on **devnet**, not the Solana CLI wallet used to deploy the program. You can also use the [Solana devnet faucet](https://faucet.solana.com). If the public airdrop is unavailable, transfer from a funded devnet wallet:
+
+```bash
+solana transfer <pubkey> 1 --url https://api.devnet.solana.com --allow-unfunded-recipient
+```
 
 Run `kevred --help` for the full command list.
 

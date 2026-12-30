@@ -10,6 +10,8 @@ use kevred::paths::Paths;
 use kevred::registry::RegistryOptions;
 use kevred::sign::{inspect_image, register_image, sign_image, verify_image};
 
+use crate::output;
+
 #[derive(Debug, Parser)]
 #[command(
     name = "kevred",
@@ -131,15 +133,16 @@ impl Cli {
                 let config = Config::load_or_create(&paths)?;
                 let loaded = keys::resolve_signing_key(&paths, key.as_deref(), keypair.as_deref())?;
                 let result = sign_image(&image, &loaded, &registry, &config.rpc_url).await?;
-                println!("Signed {}", result.image);
-                println!("Digest: {}", result.digest);
-                println!("Public key: {}", result.public_key);
-                println!("Artifact: {}", result.artifact_digest);
-                println!("Record: {}", result.record);
+                output::success(format!("Signed {}", result.image));
+                output::note("The digest is signed, published, and indexed on devnet.");
+                output::field("Digest", result.digest);
+                output::field("Public key", result.public_key);
+                output::field("Artifact", result.artifact_digest);
+                output::field("Record", result.record);
                 if result.already_registered {
-                    println!("Index: already registered");
+                    output::field("Index", "already registered");
                 } else if let Some(signature) = result.transaction {
-                    println!("Transaction: {signature}");
+                    output::field("Transaction", signature);
                 }
                 Ok(())
             }
@@ -151,14 +154,15 @@ impl Cli {
                 let config = Config::load_or_create(&paths)?;
                 let loaded = keys::resolve_signing_key(&paths, key.as_deref(), keypair.as_deref())?;
                 let result = register_image(&image, &loaded, &registry, &config.rpc_url).await?;
-                println!("Registered {}", result.image);
-                println!("Digest: {}", result.digest);
-                println!("Public key: {}", result.public_key);
-                println!("Record: {}", result.record);
+                output::success(format!("Registered {}", result.image));
+                output::note("The signed digest is now recorded in the on-chain index.");
+                output::field("Digest", result.digest);
+                output::field("Public key", result.public_key);
+                output::field("Record", result.record);
                 if result.already_registered {
-                    println!("Index: already registered");
+                    output::field("Index", "already registered");
                 } else if let Some(signature) = result.transaction {
-                    println!("Transaction: {signature}");
+                    output::field("Transaction", signature);
                 }
                 Ok(())
             }
@@ -166,31 +170,33 @@ impl Cli {
                 let config = Config::load_or_create(&paths)?;
                 let result =
                     verify_image(&image, pubkey.as_deref(), &registry, &config.rpc_url).await?;
-                println!("Verified {}", result.image);
-                println!("Digest: {}", result.digest);
-                println!("Public key: {}", result.public_key);
-                println!("Signed at: {}", result.signed_at);
-                println!("Record: {}", result.record);
-                println!("Indexed at: {}", result.indexed_at);
+                output::success(format!("Verified {}", result.image));
+                output::note("The signature is valid and matches the on-chain signer.");
+                output::field("Digest", result.digest);
+                output::field("Public key", result.public_key);
+                output::field("Signed at", result.signed_at);
+                output::field("Record", result.record);
+                output::field("Indexed at", result.indexed_at);
                 Ok(())
             }
             Command::Inspect { image } => {
                 let config = Config::load_or_create(&paths)?;
                 let result = inspect_image(&image, &registry, &config.rpc_url).await?;
-                println!("Image: {}", result.image);
-                println!("Digest: {}", result.digest);
-                println!("Record: {}", result.record);
-                println!("Signer: {}", result.signer);
-                println!("Signed at: {}", result.signed_at);
+                output::info(format!("Index entry for {}", result.image));
+                output::field("Digest", result.digest);
+                output::field("Record", result.record);
+                output::field("Signer", result.signer);
+                output::field("Signed at", result.signed_at);
                 Ok(())
             }
             Command::Cluster => {
                 let config = Config::load_or_create(&paths)?;
                 let genesis_hash = verify_rpc_cluster(&config.rpc_url).await?;
-                println!("Cluster: {}", LOCKED_CLUSTER);
-                println!("RPC URL: {}", config.rpc_url);
-                println!("Genesis hash: {genesis_hash}");
-                println!("Lock: devnet only");
+                output::success("Cluster lock confirmed");
+                output::note("This build only talks to Solana devnet.");
+                output::field("Cluster", LOCKED_CLUSTER);
+                output::field("RPC URL", config.rpc_url);
+                output::field("Genesis", genesis_hash);
                 Ok(())
             }
         }
@@ -201,20 +207,22 @@ fn run_key(paths: &Paths, command: KeyCommand) -> Result<()> {
     match command {
         KeyCommand::Generate { name, force } => {
             let info = keys::generate(paths, &name, force)?;
-            println!("Generated key '{}'", info.name);
-            println!("Public key: {}", info.pubkey);
-            println!("Path: {}", paths.key_file(&info.name).display());
+            output::success(format!("Generated key '{}'", info.name));
+            output::note("Fund this public key on devnet before signing.");
+            output::field("Public key", info.pubkey);
+            output::field("Path", paths.key_file(&info.name).display());
             Ok(())
         }
         KeyCommand::List => {
             let keys = keys::list(paths)?;
             if keys.is_empty() {
-                println!("No keys found in {}", paths.keys_dir().display());
+                output::info(format!("No keys found in {}", paths.keys_dir().display()));
                 return Ok(());
             }
+            output::info("Stored signing keys");
             for key in keys {
                 let marker = if key.default { " (default)" } else { "" };
-                println!("{}\t{}{marker}", key.name, key.pubkey);
+                output::field(&key.name, format!("{}{marker}", key.pubkey));
             }
             Ok(())
         }
@@ -225,14 +233,14 @@ fn run_key(paths: &Paths, command: KeyCommand) -> Result<()> {
         }
         KeyCommand::Import { path, name, force } => {
             let info = keys::import(paths, &path, &name, force)?;
-            println!("Imported key '{}'", info.name);
-            println!("Public key: {}", info.pubkey);
+            output::success(format!("Imported key '{}'", info.name));
+            output::field("Public key", info.pubkey);
             Ok(())
         }
         KeyCommand::Default { name } => {
             let info = keys::set_default(paths, &name)?;
-            println!("Default key: {}", info.name);
-            println!("Public key: {}", info.pubkey);
+            output::success(format!("Default key: {}", info.name));
+            output::field("Public key", info.pubkey);
             Ok(())
         }
         KeyCommand::Path => {
