@@ -35,7 +35,7 @@ base64 = "0.22.1"
 solana-hash = { version = "4.7.0", features = ["decode"] }
 solana-instruction = "4.0.0"
 solana-keypair = "4.0.1"
-solana-message = "4.1.1"
+solana-message = "6.0.0"
 solana-offchain-message = { version = "4.0.0", features = ["verify"] }
 solana-pubkey = { version = "4.4.0", features = ["curve25519"] }
 solana-signature = "3.6.0"
