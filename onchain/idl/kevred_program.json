@@ -1,0 +1,127 @@
+{
+  "address": "CmJqAgVaDAuCRY2PcRQbhB31SWW3sbWWfMpeW5PisngE",
+  "metadata": {
+    "name": "kevred_program",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "On-chain index of signed OCI image digests"
+  },
+  "instructions": [
+    {
+      "name": "register",
+      "docs": [
+        "Record that `signer` published `digest`. The first writer wins."
+      ],
+      "discriminator": [
+        211,
+        124,
+        67,
+        15,
+        211,
+        194,
+        178,
+        240
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "record",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  109,
+                  97,
+                  103,
+                  101
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "digest"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "digest",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "ImageRecord",
+      "discriminator": [
+        70,
+        167,
+        89,
+        201,
+        178,
+        68,
+        156,
+        235
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "InvalidDigest",
+      "msg": "digest must be a non-zero sha256 value"
+    }
+  ],
+  "types": [
+    {
+      "name": "ImageRecord",
+      "docs": [
+        "On-chain index entry for one image digest."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "digest",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "signer",
+            "type": "pubkey"
+          },
+          {
+            "name": "signed_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    }
+  ]
+}

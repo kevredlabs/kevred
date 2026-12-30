@@ -1,7 +1,12 @@
 /target
+**/target
 **/*.rs.bk
 .DS_Store
 .idea/
 .vscode/
 *.swp
+.anchor
+test-ledger
+node_modules
+
 

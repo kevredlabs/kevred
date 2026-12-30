@@ -8,7 +8,7 @@ use kevred::error::Result;
 use kevred::keys;
 use kevred::paths::Paths;
 use kevred::registry::RegistryOptions;
-use kevred::sign::{sign_image, verify_image};
+use kevred::sign::{inspect_image, register_image, sign_image, verify_image};
 
 #[derive(Debug, Parser)]
 #[command(
@@ -36,8 +36,19 @@ enum Command {
         #[command(subcommand)]
         command: KeyCommand,
     },
-    /// Sign an image digest and publish the signature artifact
+    /// Sign an image digest, publish the signature artifact, and register the digest
     Sign {
+        /// Image reference, for example registry.example/app:1.0
+        image: String,
+        /// Named key from the config directory
+        #[arg(long)]
+        key: Option<String>,
+        /// Path to a Solana keypair JSON file
+        #[arg(long)]
+        keypair: Option<PathBuf>,
+    },
+    /// Register a signed image digest in the on-chain index
+    Register {
         /// Image reference, for example registry.example/app:1.0
         image: String,
         /// Named key from the config directory
@@ -54,6 +65,11 @@ enum Command {
         /// Require the signature to come from this Solana public key
         #[arg(long)]
         pubkey: Option<String>,
+    },
+    /// Show the on-chain index entry for an image
+    Inspect {
+        /// Image reference, for example registry.example/app:1.0
+        image: String,
     },
     /// Show the locked cluster and verify the RPC genesis hash
     Cluster,
@@ -112,19 +128,59 @@ impl Cli {
                 key,
                 keypair,
             } => {
+                let config = Config::load_or_create(&paths)?;
                 let loaded = keys::resolve_signing_key(&paths, key.as_deref(), keypair.as_deref())?;
-                let result = sign_image(&image, &loaded, &registry).await?;
+                let result = sign_image(&image, &loaded, &registry, &config.rpc_url).await?;
                 println!("Signed {}", result.image);
                 println!("Digest: {}", result.digest);
                 println!("Public key: {}", result.public_key);
                 println!("Artifact: {}", result.artifact_digest);
+                println!("Record: {}", result.record);
+                if result.already_registered {
+                    println!("Index: already registered");
+                } else if let Some(signature) = result.transaction {
+                    println!("Transaction: {signature}");
+                }
+                Ok(())
+            }
+            Command::Register {
+                image,
+                key,
+                keypair,
+            } => {
+                let config = Config::load_or_create(&paths)?;
+                let loaded = keys::resolve_signing_key(&paths, key.as_deref(), keypair.as_deref())?;
+                let result = register_image(&image, &loaded, &registry, &config.rpc_url).await?;
+                println!("Registered {}", result.image);
+                println!("Digest: {}", result.digest);
+                println!("Public key: {}", result.public_key);
+                println!("Record: {}", result.record);
+                if result.already_registered {
+                    println!("Index: already registered");
+                } else if let Some(signature) = result.transaction {
+                    println!("Transaction: {signature}");
+                }
                 Ok(())
             }
             Command::Verify { image, pubkey } => {
-                let result = verify_image(&image, pubkey.as_deref(), &registry).await?;
+                let config = Config::load_or_create(&paths)?;
+                let result =
+                    verify_image(&image, pubkey.as_deref(), &registry, &config.rpc_url).await?;
                 println!("Verified {}", result.image);
                 println!("Digest: {}", result.digest);
                 println!("Public key: {}", result.public_key);
+                println!("Signed at: {}", result.signed_at);
+                println!("Record: {}", result.record);
+                println!("Indexed at: {}", result.indexed_at);
+                Ok(())
+            }
+            Command::Inspect { image } => {
+                let config = Config::load_or_create(&paths)?;
+                let result = inspect_image(&image, &registry, &config.rpc_url).await?;
+                println!("Image: {}", result.image);
+                println!("Digest: {}", result.digest);
+                println!("Record: {}", result.record);
+                println!("Signer: {}", result.signer);
                 println!("Signed at: {}", result.signed_at);
                 Ok(())
             }

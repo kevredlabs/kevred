@@ -325,11 +325,19 @@ fn manifest_bytes_len(manifest: &OciImageManifest) -> Result<i64> {
 
 fn registry_auth(reference: &Reference) -> RegistryAuth {
     let registry = reference.resolve_registry();
-    for server in [
+    let mut servers = vec![
         registry.to_string(),
         format!("https://{registry}"),
         format!("http://{registry}"),
-    ] {
+    ];
+    if matches!(
+        registry,
+        "index.docker.io" | "docker.io" | "registry-1.docker.io"
+    ) {
+        servers.insert(0, "https://index.docker.io/v1/".to_string());
+        servers.insert(1, "docker.io".to_string());
+    }
+    for server in servers {
         match docker_credential::get_credential(&server) {
             Ok(DockerCredential::UsernamePassword(username, password)) => {
                 return RegistryAuth::Basic(username, password);

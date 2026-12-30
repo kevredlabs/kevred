@@ -61,6 +61,15 @@ pub enum Error {
     #[error("no Kevred signature found for {0}")]
     SignatureNotFound(String),
 
+    #[error("no on-chain index entry found for {0}")]
+    IndexNotFound(String),
+
+    #[error("digest {digest} is already registered by {signer}")]
+    AlreadyRegistered { digest: String, signer: String },
+
+    #[error("on-chain signer {onchain} does not match signature public key {artifact}")]
+    IndexMismatch { onchain: String, artifact: String },
+
     #[error("signature verification failed for {0}")]
     VerificationFailed(String),
 

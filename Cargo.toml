@@ -5,7 +5,9 @@ edition = "2024"
 description = "Solana-native CLI for signing and verifying OCI images"
 license = "MIT"
 readme = "README.md"
+homepage = "https://kevred.com"
 repository = "https://github.com/kevredlabs/kevred"
+rust-version = "1.85"
 keywords = ["solana", "oci", "docker", "signature", "cli"]
 categories = ["command-line-utilities", "cryptography"]
 
@@ -27,20 +29,30 @@ reqwest = { version = "0.13.6", default-features = false, features = ["json", "r
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 sha2 = "0.11.3"
+base64 = "0.22.1"
+solana-hash = { version = "4.7.0", features = ["decode"] }
+solana-instruction = "4.0.0"
 solana-keypair = "4.0.1"
+solana-message = "4.1.1"
 solana-offchain-message = { version = "4.0.0", features = ["verify"] }
-solana-pubkey = "4.4.0"
+solana-pubkey = { version = "4.4.0", features = ["curve25519"] }
 solana-signature = "3.6.0"
+solana-transaction = { version = "4.1.1", features = ["wincode"] }
+wincode = "0.6.3"
 thiserror = "2.0.27"
-tokio = { version = "1.55.1", features = ["macros", "rt-multi-thread"] }
+tokio = { version = "1.55.1", features = ["macros", "rt-multi-thread", "time"] }
 toml = "1.2.3"
 
 [dev-dependencies]
 assert_cmd = "2.2.2"
+base64 = "0.22.1"
 containerregistry-server = "0.2.0"
 hex = "0.4.3"
 oci-client = "0.20.0"
 predicates = "3.1.4"
+serde_json = "1.0.157"
 sha2 = "0.11.3"
+solana-transaction = { version = "4.1.1", features = ["wincode"] }
 tempfile = "3.27.0"
 tokio = { version = "1.55.1", features = ["macros", "rt-multi-thread", "net", "io-util"] }
+wincode = "0.6.3"
