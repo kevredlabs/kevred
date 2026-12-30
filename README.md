@@ -5,7 +5,9 @@
 # Kevred
 
 [![CI](https://github.com/kevredlabs/kevred/actions/workflows/ci.yml/badge.svg)](https://github.com/kevredlabs/kevred/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Crates.io](https://img.shields.io/crates/v/kevred.svg)](https://crates.io/crates/kevred)
+[![Docs.rs](https://docs.rs/kevred/badge.svg)](https://docs.rs/kevred)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/kevredlabs/kevred/blob/main/LICENSE)
 
 Kevred is a Solana-native CLI for signing and verifying OCI images.
 
@@ -26,6 +28,12 @@ This release is locked to Solana **devnet**. Testnet and mainnet are rejected.
 The on-chain index lives in `onchain/programs/kevred`. Each image digest maps to a PDA that stores the digest, signer, and timestamp. The first writer wins.
 
 ## Install
+
+```bash
+cargo install kevred
+```
+
+From a checkout:
 
 ```bash
 cargo install --path .
@@ -100,8 +108,8 @@ CI runs the same checks on every push and pull request.
 
 ## Contribute
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities through the [private security process](SECURITY.md).
+Read [CONTRIBUTING.md](https://github.com/kevredlabs/kevred/blob/main/CONTRIBUTING.md). Report vulnerabilities through the [private security process](https://github.com/kevredlabs/kevred/blob/main/SECURITY.md).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/kevredlabs/kevred/blob/main/LICENSE)

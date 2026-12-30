@@ -7,9 +7,11 @@ license = "MIT"
 readme = "README.md"
 homepage = "https://kevred.com"
 repository = "https://github.com/kevredlabs/kevred"
+documentation = "https://docs.rs/kevred"
 rust-version = "1.85"
 keywords = ["solana", "oci", "docker", "signature", "cli"]
-categories = ["command-line-utilities", "cryptography"]
+categories = ["command-line-utilities", "cryptography::cryptocurrencies"]
+exclude = [".github"]
 
 [lib]
 name = "kevred"

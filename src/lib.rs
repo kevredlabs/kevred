@@ -1,3 +1,8 @@
+//! Sign and verify OCI image digests with Solana keys.
+//!
+//! The `kevred` binary uses this library to manage local keys, publish
+//! signature artifacts, and read the on-chain digest index.
+
 pub mod artifact;
 pub mod chain;
 pub mod cluster;
