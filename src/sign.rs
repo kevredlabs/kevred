@@ -1,4 +1,5 @@
 use chrono::{TimeZone, Utc};
+use serde::Serialize;
 
 use crate::artifact::SignatureArtifact;
 use crate::chain::ChainClient;
@@ -18,7 +19,8 @@ pub struct SignResult {
     pub already_registered: bool,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct VerifyResult {
     pub image: String,
     pub digest: String,
@@ -28,7 +30,8 @@ pub struct VerifyResult {
     pub indexed_at: String,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct InspectResult {
     pub image: String,
     pub digest: String,

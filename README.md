@@ -60,6 +60,12 @@ kevred inspect registry.example/app:1.0
 solana transfer <pubkey> 1 --url https://api.devnet.solana.com --allow-unfunded-recipient
 ```
 
+`verify` and `inspect` accept `--json` for scripts and CI. They print one JSON object on stdout. Errors go to stderr with exit code 1:
+
+```bash
+kevred verify registry.example/app:1.0 --json
+```
+
 Run `kevred --help` for the full command list.
 
 ## Signature format

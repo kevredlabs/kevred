@@ -39,6 +39,73 @@ async fn sign_and_verify_round_trip() {
 }
 
 #[tokio::test]
+async fn verify_and_inspect_print_json() {
+    let registry = TestRegistry::spawn().await.unwrap();
+    let image = format!("{}/demo/json:1.0", registry.host());
+    common::push_minimal_image(&image).await;
+
+    let home = TempDir::new().unwrap();
+    let rpc_url = common::spawn_devnet_rpc().await;
+    common::write_config(home.path(), &rpc_url);
+    let paths = Paths::resolve(Some(home.path())).unwrap();
+    keys::generate(&paths, "default", false).unwrap();
+    common::write_config(home.path(), &rpc_url);
+    let key = resolve_signing_key(&paths, None, None).unwrap();
+    let options = RegistryOptions { plain_http: true };
+    let signed = sign_image(&image, &key, &options, &rpc_url).await.unwrap();
+
+    let verified = run_json(home.path(), &["verify", &image, "--json"]).await;
+    assert_eq!(verified["image"], image);
+    assert_eq!(verified["digest"], signed.digest);
+    assert_eq!(verified["publicKey"], signed.public_key);
+    assert_eq!(verified["record"], signed.record);
+    assert!(verified["signedAt"].is_string());
+    assert!(verified["indexedAt"].is_string());
+
+    let inspected = run_json(home.path(), &["inspect", &image, "--json"]).await;
+    assert_eq!(inspected["digest"], signed.digest);
+    assert_eq!(inspected["signer"], signed.public_key);
+}
+
+#[tokio::test]
+async fn json_mode_keeps_stdout_empty_on_error() {
+    let registry = TestRegistry::spawn().await.unwrap();
+    let image = format!("{}/demo/json-unsigned:1.0", registry.host());
+    common::push_minimal_image(&image).await;
+
+    let home = TempDir::new().unwrap();
+    let rpc_url = common::spawn_devnet_rpc().await;
+    common::write_config(home.path(), &rpc_url);
+
+    let output = run_cli(home.path(), &["verify", &image, "--json"]).await;
+    assert!(!output.status.success());
+    assert!(output.stdout.is_empty());
+    assert!(
+        String::from_utf8_lossy(&output.stderr).contains("no Kevred signature found"),
+        "unexpected stderr"
+    );
+}
+
+async fn run_cli(home: &std::path::Path, args: &[&str]) -> std::process::Output {
+    let mut command = assert_cmd::Command::cargo_bin("kevred").unwrap();
+    command
+        .arg("--config-dir")
+        .arg(home)
+        .arg("--plain-http")
+        .args(args);
+    // The registry and RPC mocks run on this runtime, so the CLI must not block it.
+    tokio::task::spawn_blocking(move || command.output().unwrap())
+        .await
+        .unwrap()
+}
+
+async fn run_json(home: &std::path::Path, args: &[&str]) -> serde_json::Value {
+    let output = run_cli(home, args).await;
+    assert!(output.status.success());
+    serde_json::from_slice(&output.stdout).unwrap()
+}
+
+#[tokio::test]
 async fn verify_fails_without_signature() {
     let registry = TestRegistry::spawn().await.unwrap();
     let image = format!("{}/demo/unsigned:1.0", registry.host());

@@ -1,6 +1,9 @@
 use std::fmt::Display;
 use std::io::{self, IsTerminal};
 
+use kevred::error::Result;
+use serde::Serialize;
+
 const GREEN: &str = "32";
 const RED: &str = "31";
 const CYAN: &str = "36";
@@ -21,6 +24,12 @@ pub fn note(message: impl Display) {
 
 pub fn field(label: &str, value: impl Display) {
     println!("  {:<12} {value}", paint(label, DIM, true));
+}
+
+/// Print one machine-readable object. Errors still go to stderr with exit code 1.
+pub fn json(value: &impl Serialize) -> Result<()> {
+    println!("{}", serde_json::to_string(value)?);
+    Ok(())
 }
 
 pub fn error(err: impl Display) {

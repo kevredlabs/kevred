@@ -67,11 +67,17 @@ enum Command {
         /// Require the signature to come from this Solana public key
         #[arg(long)]
         pubkey: Option<String>,
+        /// Print the result as one JSON object on stdout
+        #[arg(long)]
+        json: bool,
     },
     /// Show the on-chain index entry for an image
     Inspect {
         /// Image reference, for example registry.example/app:1.0
         image: String,
+        /// Print the result as one JSON object on stdout
+        #[arg(long)]
+        json: bool,
     },
     /// Show the locked cluster and verify the RPC genesis hash
     Cluster,
@@ -166,10 +172,17 @@ impl Cli {
                 }
                 Ok(())
             }
-            Command::Verify { image, pubkey } => {
+            Command::Verify {
+                image,
+                pubkey,
+                json,
+            } => {
                 let config = Config::load_or_create(&paths)?;
                 let result =
                     verify_image(&image, pubkey.as_deref(), &registry, &config.rpc_url).await?;
+                if json {
+                    return output::json(&result);
+                }
                 output::success(format!("Verified {}", result.image));
                 output::note("The signature is valid and matches the on-chain signer.");
                 output::field("Digest", result.digest);
@@ -179,9 +192,12 @@ impl Cli {
                 output::field("Indexed at", result.indexed_at);
                 Ok(())
             }
-            Command::Inspect { image } => {
+            Command::Inspect { image, json } => {
                 let config = Config::load_or_create(&paths)?;
                 let result = inspect_image(&image, &registry, &config.rpc_url).await?;
+                if json {
+                    return output::json(&result);
+                }
                 output::info(format!("Index entry for {}", result.image));
                 output::field("Digest", result.digest);
                 output::field("Record", result.record);
