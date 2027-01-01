@@ -1348,7 +1348,7 @@ dependencies = [
  "solana-hash",
  "solana-instruction 4.0.0",
  "solana-keypair",
- "solana-message",
+ "solana-message 4.6.0",
  "solana-offchain-message",
  "solana-pubkey",
  "solana-signature",
@@ -2409,7 +2409,7 @@ dependencies = [
  "solana-ed25519 0.2.4",
  "solana-seed-phrase",
  "solana-signature",
- "solana-signer 4.0.0",
+ "solana-signer",
  "zeroize",
 ]
 
@@ -2424,8 +2424,22 @@ dependencies = [
  "solana-instruction 3.5.1",
  "solana-sanitize",
  "solana-sdk-ids",
- "solana-short-vec",
  "solana-transaction-error 3.4.0",
+]
+
+[[package]]
+name = "solana-message"
+version = "6.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e850dc12128011de32eaee7628faf59d94d6366ffa25a986714d8449eed65ac5"
+dependencies = [
+ "solana-address",
+ "solana-hash",
+ "solana-instruction 4.0.0",
+ "solana-sanitize",
+ "solana-sdk-ids",
+ "solana-short-vec",
+ "solana-transaction-error 4.1.0",
  "wincode",
 ]
 
@@ -2442,7 +2456,7 @@ dependencies = [
  "solana-sanitize",
  "solana-sha256-hasher",
  "solana-signature",
- "solana-signer 4.0.0",
+ "solana-signer",
 ]
 
 [[package]]
@@ -2531,17 +2545,6 @@ dependencies = [
 
 [[package]]
 name = "solana-signer"
-version = "3.0.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "520bd6021163ee517f4bdc7ae03ded904f97e11320001ba0b3355f45eb14f558"
-dependencies = [
- "solana-pubkey",
- "solana-signature",
- "solana-transaction-error 3.4.0",
-]
-
-[[package]]
-name = "solana-signer"
 version = "4.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a11c290ae825ea4cd26553873ba220f965c8894c5a4ace5f41ce7106fa6801bc"
@@ -2553,21 +2556,21 @@ dependencies = [
 
 [[package]]
 name = "solana-transaction"
-version = "4.3.0"
+version = "6.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "444a979f617ef7ed4e01aa228800df52d0af55f533e1840e8d48d468e607885f"
+checksum = "374eb9cc515ba9928405a6e409dc3c7b2d88030f2ed1bd3226bc9b86b9357369"
 dependencies = [
  "solana-address",
  "solana-hash",
- "solana-instruction 3.5.1",
- "solana-instruction-error 2.5.0",
- "solana-message",
+ "solana-instruction 4.0.0",
+ "solana-instruction-error 3.1.0",
+ "solana-message 6.0.0",
  "solana-sanitize",
  "solana-sdk-ids",
  "solana-short-vec",
  "solana-signature",
- "solana-signer 3.0.1",
- "solana-transaction-error 3.4.0",
+ "solana-signer",
+ "solana-transaction-error 4.1.0",
  "wincode",
 ]
 
